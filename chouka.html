@@ -142,6 +142,52 @@ body{
 .sumcard .line b.g{color:var(--gold)}
 .sumcard .line b.p{color:var(--purple)}
 
+/* 使用说明弹窗 */
+body.modal-open{overflow:hidden}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal .backdrop{position:absolute;inset:0;background:rgba(4,6,9,.74);backdrop-filter:blur(4px)}
+.modal .sheet{
+  position:relative;width:100%;max-width:660px;max-height:86vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#151a22 0%,#0d1016 100%);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  box-shadow:0 26px 70px rgba(0,0,0,.62);
+}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.sheet-h h2{font-size:15px;font-weight:800;letter-spacing:.5px}
+.sheet-h .x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(var(--ui),.05);color:var(--muted);font-size:14px;cursor:pointer;line-height:1}
+.sheet-h .x:hover{color:var(--text);border-color:rgba(var(--accent-rgb),.5)}
+.sheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px 22px;display:flex;flex-direction:column;gap:20px}
+.lead{font-size:13px;color:var(--muted);line-height:1.8}
+.step{display:flex;gap:12px;min-width:0}
+.step .no{
+  flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:rgba(var(--gold-rgb),.16);
+  color:var(--gold);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.step .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+.step h3{font-size:14px;font-weight:700}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.8}
+.step code,.sheet code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--text);background:rgba(var(--ui),.07);border-radius:5px;padding:1px 5px}
+.os{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+.os-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.os-tag{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+.os-card ol{padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.85}
+.os-card ol b{color:var(--text);font-weight:600}
+.code{min-width:0;overflow:hidden;display:flex;align-items:center;gap:8px;background:#05070a;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.code code{flex:1;min-width:0;font-size:11px;line-height:1.65;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;background:none;padding:1px 0;color:#b9c6d8}
+.copy{
+  flex:0 0 auto;min-height:30px;border:1px solid rgba(var(--gold-rgb),.4);background:rgba(var(--gold-rgb),.12);
+  color:var(--gold);font-size:11px;border-radius:7px;padding:5px 9px;cursor:pointer;
+}
+.copy.ok{background:var(--gold);border-color:var(--gold);color:#0a0c10;font-weight:700}
+.tip{font-size:11.5px;color:var(--muted);opacity:.82;line-height:1.7}
+.lnk{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:8px 14px;border-radius:10px;
+  border:1px solid rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.16);color:#fff;
+  font-size:13px;font-weight:700;text-decoration:none;
+}
+.lnk:hover{background:rgba(var(--accent-rgb),.26)}
+
 footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-top:8px;letter-spacing:1px;margin-top:auto}
 
 @media (max-width:640px){
@@ -157,6 +203,12 @@ footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-to
   .pity{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:6px}
   .pity .lb{margin-top:0}
   .pity b{font-size:16px}
+  .modal{padding:0;align-items:flex-end}
+  .modal .sheet{max-width:none;max-height:92vh;border-radius:18px 18px 0 0}
+  .sheet-b{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+  .code{flex-wrap:wrap}
+  .code code{flex:1 1 100%;order:0}
+  .code .copy{order:1;margin-left:auto}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none}}
 </style>
@@ -171,6 +223,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-to
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn primary" id="importBtn">导入记录</button>
+      <button class="btn ghost" id="helpBtn" style="color:var(--text)">使用方法</button>
       <button class="btn ghost" id="clearBtn" hidden>清除</button>
     </div>
   </div>
@@ -185,6 +238,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-to
     <div class="hint">导入后会按池子分开：限定角色池、限定武器池、常驻池，并给出每件四星/五星的抽出时间与垫抽数。</div>
     <div class="btns">
       <button class="btn primary" id="pickBtn">选择文件</button>
+      <button class="btn" id="helpBtn2">还没有文件？看使用方法</button>
     </div>
   </section>
 
@@ -215,6 +269,70 @@ footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-to
   </div>
 
   <footer>良人</footer>
+</div>
+
+<!-- 使用方法 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet-h">
+      <h2 id="helpTitle">怎么拿到这份 JSON</h2>
+      <button class="x" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-b">
+      <p class="lead">抽卡记录只能从游戏里导出，本页只负责把它读成好看的列表。整个流程大约 1 分钟，分三步。</p>
+
+      <div class="step">
+        <div class="no">1</div>
+        <div class="body">
+          <h3>先取到你的抽卡链接</h3>
+          <div class="os">
+            <div class="os-card">
+              <div class="os-tag">电脑（Windows）</div>
+              <ol>
+                <li>打开<b>原神</b>，点开抽卡记录，往后翻几页</li>
+                <li>按 <b>Win + R</b> 打开「运行」</li>
+                <li>粘贴下面这行命令后回车</li>
+              </ol>
+              <div class="code">
+                <code>powershell iex(irm <wbr>'https://www.lelaer.com/cn.ps1')</code>
+                <button class="copy" data-copy="powershell iex(irm 'https://www.lelaer.com/cn.ps1')">复制</button>
+              </div>
+              <p class="tip">弹出的窗口会一闪而过，自动复制链接。</p>
+            </div>
+            <div class="os-card">
+              <div class="os-tag">安卓手机</div>
+              <ol>
+                <li>下载安装 <b>HoYoGet.apk</b></li>
+                <li>打开后<b>扫码登录</b>（只读取，不会改动账号）</li>
+                <li>点「一键获取」，复制得到的抽卡链接</li>
+              </ol>
+              <a class="lnk" href="https://www.lanzouo.com/yuanshenget" target="_blank" rel="noopener">下载 HoYoGet.apk ↗</a>
+              <p class="tip">蓝奏云链接在部分 App 内打不开，复制到浏览器再访问。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="no">2</div>
+        <div class="body">
+          <h3>把链接转成 JSON 文件</h3>
+          <p>打开下面的导出页，找到我要导出UIGF抽卡记录文件，输入UID，把刚才复制的链接粘进去，点<b>导出</b>，会下载一个 <code>.json</code> 文件（文件名通常是你的 UID）。</p>
+          <a class="lnk" href="https://www.lelaer.com/uigf.php" target="_blank" rel="noopener">打开抽卡记录导出页 ↗</a>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="no">3</div>
+        <div class="body">
+          <h3>回来导入</h3>
+          <p>点右上角「导入记录」选那个 <code>.json</code>，或者直接把文件拖到页面上。解析全部在本机浏览器里完成，记录不会上传到任何服务器。</p>
+          <p class="tip">抽卡链接大约 24 小时后失效；失效了就重新走一遍第 1 步。两个导出页都是第三方工具，与本页无关，链接只填自己账号的。</p>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -526,6 +644,46 @@ footer{text-align:center;font-size:12px;color:var(--muted);opacity:.7;padding-to
     }catch(e){
       alert('解析失败：' + (e.message || '文件格式无法识别') + '\n请确认是 UIGF 格式的 JSON 抽卡记录。');
     }
+  }
+
+  // 使用方法弹窗
+  function openHelp(){
+    $('helpModal').hidden = false;
+    document.body.classList.add('modal-open');
+    document.querySelector('#helpModal .sheet-b').scrollTop = 0;
+  }
+  function closeHelp(){
+    $('helpModal').hidden = true;
+    document.body.classList.remove('modal-open');
+  }
+  $('helpBtn').addEventListener('click', openHelp);
+  $('helpBtn2').addEventListener('click', openHelp);
+  $('helpModal').addEventListener('click', function(e){
+    if(e.target.hasAttribute('data-close') || e.target.closest('[data-close]')) closeHelp();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !$('helpModal').hidden) closeHelp();
+  });
+  $('helpModal').addEventListener('click', function(e){
+    var b = e.target.closest('.copy');
+    if(!b) return;
+    var txt = b.getAttribute('data-copy');
+    var done = function(){
+      b.textContent = '已复制'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent = '复制'; b.classList.remove('ok'); }, 1600);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+    } else {
+      fallbackCopy(txt, done);
+    }
+  });
+  function fallbackCopy(txt, done){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ alert('复制失败，请手动选中复制。'); }
+    document.body.removeChild(ta);
   }
 
   // 事件
